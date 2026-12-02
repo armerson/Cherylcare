@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAppStore } from '@/store/useAppStore'
 import { deleteCycleEntry, getCycleEntries, saveCycleEntry } from '@/services/firestore'
-import { addMonths, eachDayOfInterval, endOfMonth, format, getDay, isSameMonth, parseISO, startOfMonth } from 'date-fns'
+import { addMonths, differenceInCalendarDays, eachDayOfInterval, endOfMonth, format, getDay, isSameMonth, parseISO, startOfMonth } from 'date-fns'
 import { getPhaseForDate } from '@/utils/cycleCalculations'
 import type { CycleEntry } from '@/types'
 
@@ -52,6 +52,15 @@ export default function CyclePage() {
   const days = eachDayOfInterval({ start: monthStart, end: monthEnd })
   const startPad = getDay(monthStart)
   const avgLength = settings?.averageCycleLength ?? 28
+  const chronologicalEntries = [...cycleEntries].sort((a, b) => a.startDate.localeCompare(b.startDate))
+  const cycleLengthsByEntryId = new Map<string, number>()
+
+  chronologicalEntries.forEach((entry, index) => {
+    if (index === 0) return
+    const previousEntry = chronologicalEntries[index - 1]
+    const cycleLength = differenceInCalendarDays(parseISO(entry.startDate), parseISO(previousEntry.startDate))
+    if (cycleLength > 0) cycleLengthsByEntryId.set(entry.id, cycleLength)
+  })
 
   const handleLogPeriod = async () => {
     if (!user) return
@@ -191,9 +200,16 @@ export default function CyclePage() {
           <div className="mt-3 divide-y divide-gray-100">
             {cycleEntries.map(entry => (
               <div key={entry.id} className="flex items-center justify-between gap-3 py-3">
-                <p className="text-sm font-medium text-gray-800">
-                  {format(parseISO(entry.startDate), 'd MMMM yyyy')}
-                </p>
+                <div>
+                  <p className="text-sm font-medium text-gray-800">
+                    {format(parseISO(entry.startDate), 'd MMMM yyyy')}
+                  </p>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {cycleLengthsByEntryId.has(entry.id)
+                      ? `${cycleLengthsByEntryId.get(entry.id)}-day cycle`
+                      : 'First recorded period'}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => setEntryToDelete(entry)}
