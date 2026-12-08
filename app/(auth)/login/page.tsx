@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { signIn } from '@/services/auth'
+import { signIn, getAuthErrorMessage } from '@/services/auth'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -19,7 +19,7 @@ export default function LoginPage() {
       await signIn(email, password)
       router.replace('/dashboard')
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Login failed')
+      setError(getAuthErrorMessage(err, 'Login failed. Please try again.'))
     } finally {
       setLoading(false)
     }
@@ -38,6 +38,7 @@ export default function LoginPage() {
           <input
             type="email"
             placeholder="Email"
+            autoComplete="email"
             value={email}
             onChange={e => setEmail(e.target.value)}
             className="w-full px-4 py-3 rounded-2xl border border-[#F0E8E2] bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#C4849B]"
@@ -46,6 +47,7 @@ export default function LoginPage() {
           <input
             type="password"
             placeholder="Password"
+            autoComplete="current-password"
             value={password}
             onChange={e => setPassword(e.target.value)}
             className="w-full px-4 py-3 rounded-2xl border border-[#F0E8E2] bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#C4849B]"

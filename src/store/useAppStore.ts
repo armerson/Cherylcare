@@ -47,7 +47,26 @@ interface AppState {
 
   todaySupplementAdherence: number;
   setTodaySupplementAdherence: (value: number) => void;
+
+  /** Wipe all per-user health data from memory (used on sign-out). */
+  clearUserData: () => void;
 }
+
+const USER_DATA_DEFAULTS = {
+  profile: null,
+  settings: null,
+  currentCycleDay: null,
+  currentCyclePhase: null,
+  currentCycle: null,
+  nextPeriodDate: null,
+  pmddWindowActive: false,
+  pmddWindowDaysUntil: null,
+  todayCheckIn: null,
+  checkInStreak: 0,
+  unreadInsights: 0,
+  insights: [],
+  todaySupplementAdherence: 0,
+} as const;
 
 export const useAppStore = create<AppState>((set) => ({
   user: null,
@@ -99,4 +118,6 @@ export const useAppStore = create<AppState>((set) => ({
   todaySupplementAdherence: 0,
   setTodaySupplementAdherence: (todaySupplementAdherence) =>
     set({ todaySupplementAdherence }),
+
+  clearUserData: () => set({ ...USER_DATA_DEFAULTS, insights: [] }),
 }));
