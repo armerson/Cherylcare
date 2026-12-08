@@ -1,6 +1,7 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 
 // NOTE: Next.js only exposes environment variables to browser code when they
 // are prefixed with NEXT_PUBLIC_. Variables named EXPO_PUBLIC_ (left over from
@@ -40,7 +41,22 @@ function initFirebase() {
     );
   }
 
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const isNew = getApps().length === 0;
+  const app = isNew ? initializeApp(firebaseConfig) : getApps()[0];
+
+  // Bot protection: Firebase App Check (reCAPTCHA Enterprise). Optional so
+  // existing deployments keep working; once the site key is set here AND
+  // enforcement is switched on in Firebase console -> App Check for
+  // Authentication and Firestore, requests that don't come from this web app
+  // (scripts, credential-stuffing bots, scrapers) are rejected by Google.
+  const appCheckSiteKey = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+  if (isNew && appCheckSiteKey) {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  }
+
   return { app, auth: getAuth(app), db: getFirestore(app) };
 }
 

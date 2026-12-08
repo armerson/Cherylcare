@@ -54,6 +54,31 @@ export async function signUp(
   return credential.user;
 }
 
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  // Deliberately identical so the form doesn't reveal which emails have accounts.
+  'auth/invalid-credential': 'Incorrect email or password.',
+  'auth/invalid-login-credentials': 'Incorrect email or password.',
+  'auth/user-not-found': 'Incorrect email or password.',
+  'auth/wrong-password': 'Incorrect email or password.',
+  'auth/invalid-email': 'Please enter a valid email address.',
+  'auth/user-disabled': 'This account has been disabled.',
+  'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
+  'auth/email-already-in-use': 'Could not create an account with that email. Try signing in instead.',
+  'auth/weak-password': 'Please choose a stronger password (at least 8 characters).',
+  'auth/password-does-not-meet-requirements': 'Please choose a stronger password.',
+  'auth/network-request-failed': 'Network error. Check your connection and try again.',
+  'auth/firebase-app-check-token-is-invalid': 'Security check failed. Please refresh the page and try again.',
+};
+
+/** Turn a Firebase Auth error into a safe, user-friendly message. */
+export function getAuthErrorMessage(err: unknown, fallback: string): string {
+  const code = (err as { code?: unknown } | null)?.code;
+  if (typeof code === 'string' && AUTH_ERROR_MESSAGES[code]) {
+    return AUTH_ERROR_MESSAGES[code];
+  }
+  return fallback;
+}
+
 export async function signIn(email: string, password: string): Promise<User> {
   const credential = await signInWithEmailAndPassword(auth, email, password);
   return credential.user;

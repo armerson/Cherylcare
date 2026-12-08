@@ -13,9 +13,12 @@ export default function AppError({
       <p style={{ color: '#c00', fontSize: '13px', wordBreak: 'break-all', marginBottom: '8px' }}>
         <strong>{error.message || 'Unknown error'}</strong>
       </p>
-      <pre style={{ fontSize: '10px', color: '#666', overflow: 'auto', maxHeight: '200px', background: '#f5f5f5', padding: '8px', borderRadius: '4px' }}>
-        {error.stack}
-      </pre>
+      {/* Stack traces can expose internals; only show them in local dev. */}
+      {process.env.NODE_ENV !== 'production' && (
+        <pre style={{ fontSize: '10px', color: '#666', overflow: 'auto', maxHeight: '200px', background: '#f5f5f5', padding: '8px', borderRadius: '4px' }}>
+          {error.stack}
+        </pre>
+      )}
       <button
         onClick={reset}
         style={{ marginTop: '16px', background: '#C4849B', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '20px', fontSize: '14px' }}
